@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCQ Quiz – Skeletal, Muscular & Molecular Genetics</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f3;--surface:#ffffff;--card:#ffffff;--border:#e0ddd6;
+  --accent:#1a56db;--accent-bg:#eff4ff;--accent-border:#c3d9ff;
+  --correct:#0a7c4e;--correct-bg:#ecfdf5;--correct-border:#6ee7b7;
+  --wrong:#b91c1c;--wrong-bg:#fef2f2;--wrong-border:#fca5a5;
+  --warn:#92400e;--warn-bg:#fffbeb;--warn-border:#fcd34d;
+  --text:#1c1917;--muted:#6b7280;--subtle:#9ca3af;
+  --radius:10px;--radius-lg:14px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding:0}
+/* Header */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:36px 24px 28px;text-align:center}
+.chip{display:inline-block;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:4px 14px;border-radius:99px;margin-bottom:14px}
+.hdr h1{font-size:clamp(22px,4vw,38px);font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.2}
+.hdr p{color:var(--muted);font-size:14px;max-width:520px;margin:0 auto 20px;line-height:1.6}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:7px 18px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all 0.15s}
+.tab:hover{border-color:var(--accent);color:var(--accent)}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.prog-row{display:flex;align-items:center;gap:12px;max-width:600px;margin:0 auto}
+.prog-bar{flex:1;height:5px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:99px;transition:width 0.3s;width:0%}
+.prog-lbl{font-size:12px;color:var(--muted);white-space:nowrap;min-width:60px;text-align:right}
+/* Main */
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+/* Score banner */
+.score-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;text-align:center;margin-bottom:28px;display:none}
+.score-box.show{display:block}
+.score-big{font-size:54px;font-weight:700;color:var(--text);line-height:1}
+.score-sub{font-size:14px;color:var(--muted);margin:6px 0 14px}
+.grade{display:inline-block;padding:5px 18px;border-radius:99px;font-size:13px;font-weight:600}
+.g-a{background:var(--correct-bg);color:var(--correct);border:1px solid var(--correct-border)}
+.g-b{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border)}
+.g-c{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border)}
+.g-d{background:var(--wrong-bg);color:var(--wrong);border:1px solid var(--wrong-border)}
+.score-msg{font-size:13px;color:var(--muted);margin-top:10px}
+/* Question card */
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;margin-bottom:16px;position:relative;transition:border-color 0.2s}
+.q-card.locked{border-color:#c7d2fe}
+.q-meta{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.q-num{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:99px}
+.q-topic{font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:0.5px}
+.q-text{font-size:15px;font-weight:600;color:var(--text);line-height:1.6;margin-bottom:16px}
+/* Options */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;padding:11px 15px;border-radius:var(--radius);border:1px solid var(--border);background:#fafaf9;cursor:pointer;font-size:13.5px;color:var(--text);transition:all 0.15s;width:100%;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-bg)}
+.opt-l{width:26px;height:26px;border-radius:7px;background:var(--border);color:var(--muted);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s}
+.opt.selected{border-color:var(--accent);background:var(--accent-bg)}
+.opt.selected .opt-l{background:var(--accent);color:#fff}
+.opt.correct{border-color:var(--correct-border);background:var(--correct-bg)}
+.opt.correct .opt-l{background:var(--correct);color:#fff}
+.opt.wrong{border-color:var(--wrong-border);background:var(--wrong-bg)}
+.opt.wrong .opt-l{background:var(--wrong);color:#fff}
+.opt:disabled{cursor:default}
+/* Explanation */
+.expl{display:none;margin-top:14px;padding:13px 16px;background:#f0f4ff;border:1px solid var(--accent-border);border-radius:var(--radius)}
+.expl.show{display:block}
+.expl-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.expl p{font-size:13px;color:#374151;line-height:1.7}
+/* Result badge */
+.rbadge{display:none;position:absolute;top:16px;right:16px;font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;letter-spacing:0.5px}
+.rbadge.show{display:inline-block}
+.rbadge.ok{background:var(--correct-bg);color:var(--correct);border:1px solid var(--correct-border)}
+.rbadge.no{background:var(--wrong-bg);color:var(--wrong);border:1px solid var(--wrong-border)}
+.rbadge.sk{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border)}
+/* Controls */
+.ctrls{display:flex;justify-content:center;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s;border:1px solid var(--border);background:transparent;color:var(--text);font-family:inherit}
+.btn:hover{background:#f3f4f6}
+.btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-p:hover{background:#1648c0;opacity:1}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="chip">Batterjee Medical College · Preparatory Year</div>
+  <h1>Skeletal, Muscular &amp; Molecular Genetics Quiz</h1>
+  <p>72 multiple-choice questions drawn from your lecture PDFs. Answers are shuffled each attempt. Click an option to reveal the explanation instantly.</p>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('all',this)">All (72)</button>
+    <button class="tab" onclick="switchTab('skeletal',this)">Skeletal (23)</button>
+    <button class="tab" onclick="switchTab('muscular',this)">Muscular (27)</button>
+    <button class="tab" onclick="switchTab('genetics',this)">Molecular genetics (22)</button>
+  </div>
+  <div class="prog-row">
+    <div class="prog-bar"><div class="prog-fill" id="pf"></div></div>
+    <div class="prog-lbl" id="pl">0 / 72</div>
+  </div>
+</div>
+
+<main>
+  <div class="score-box" id="sb">
+    <div class="score-big" id="sn">–</div>
+    <div class="score-sub" id="sp"></div>
+    <div class="grade" id="sg"></div>
+    <div class="score-msg" id="sm"></div>
+  </div>
+  <div id="qc"></div>
+  <div class="ctrls">
+    <button class="btn btn-p" id="cbtn" onclick="submitAll()">✓ Submit all answers</button>
+    <button class="btn" id="rbtn" style="display:none" onclick="resetAll()">↺ Try again</button>
+  </div>
+</main>
+
+<script>
+function sh(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function assignLetters(opts){const L=['A','B','C','D'];opts.forEach((o,i)=>o.l=L[i]);return opts}
+
+const RAW=[
+  {g:'skeletal',t:'Bone count',q:'How many bones are in the adult human skeleton?',opts:sh([{x:'206',c:true},{x:'106',c:false},{x:'306',c:false},{x:'406',c:false}]),e:'The adult human skeleton contains 206 bones, divided into the axial skeleton (80 bones) and appendicular skeleton (126 bones).'},
+  {g:'skeletal',t:'Connective tissue',q:'Which tissue connects bone to bone?',opts:sh([{x:'Ligament',c:true},{x:'Tendon',c:false},{x:'Muscle',c:false},{x:'Cartilage',c:false}]),e:'Ligaments connect bone to bone. Tendons connect muscle to bone. Both are made of collagen but serve different roles.'},
+  {g:'skeletal',t:'Bone tissue types',q:'Which type of bone tissue is homogeneous and dense?',opts:sh([{x:'Compact bone',c:true},{x:'Spongy bone',c:false},{x:'Cartilage',c:false},{x:'Marrow',c:false}]),e:'Compact (cortical) bone is dense and homogeneous, forming the hard outer shell of bones. Spongy bone has a porous lattice-like structure.'},
+  {g:'skeletal',t:'Compact bone structure',q:'What are the structural units of compact bone?',opts:sh([{x:'Osteons',c:true},{x:'Lacunae',c:false},{x:'Trabeculae',c:false},{x:'Canaliculi',c:false}]),e:'Osteons (Haversian systems) are the cylindrical structural units of compact bone, consisting of concentric lamellae surrounding a central Haversian canal.'},
+  {g:'skeletal',t:'Spongy bone',q:'Spongy bone contains thin plates called:',opts:sh([{x:'Trabeculae',c:true},{x:'Lamellae',c:false},{x:'Lacunae',c:false},{x:'Canals',c:false}]),e:'Trabeculae are the thin bony plates in spongy (cancellous) bone. The spaces between them contain red bone marrow for blood cell production.'},
+  {g:'skeletal',t:'Axial skeleton',q:'Which skeleton lies along the midline of the body?',opts:sh([{x:'Axial skeleton',c:true},{x:'Appendicular skeleton',c:false},{x:'Peripheral skeleton',c:false},{x:'Facial skeleton',c:false}]),e:'The axial skeleton runs along the body\'s central axis and includes the skull, vertebral column, and rib cage — 80 bones in total.'},
+  {g:'skeletal',t:'Bone location',q:'The humerus is a bone of the:',opts:sh([{x:'Upper limb',c:true},{x:'Lower limb',c:false},{x:'Skull',c:false},{x:'Pelvis',c:false}]),e:'The humerus is the long bone of the upper arm, extending from the shoulder to the elbow. It is part of the appendicular skeleton.'},
+  {g:'skeletal',t:'Bone classification',q:'Which of the following is a flat bone?',opts:sh([{x:'Sternum',c:true},{x:'Femur',c:false},{x:'Carpals',c:false},{x:'Patella',c:false}]),e:'The sternum (breastbone) is a flat bone. Flat bones are thin and provide protection and broad surfaces for muscle attachment. The femur is a long bone, carpals are short bones, and the patella is a sesamoid bone.'},
+  {g:'skeletal',t:'Long bone anatomy',q:'The shaft of a long bone is called the:',opts:sh([{x:'Diaphysis',c:true},{x:'Epiphysis',c:false},{x:'Metaphysis',c:false},{x:'Periosteum',c:false}]),e:'The diaphysis is the tubular shaft of a long bone. The epiphyses are the expanded ends. The metaphysis is the flared region between them, containing the epiphyseal plate in growing bones.'},
+  {g:'skeletal',t:'Growth plate location',q:'Which part of the bone contains the epiphyseal plate?',opts:sh([{x:'Metaphysis',c:true},{x:'Diaphysis',c:false},{x:'Periosteum',c:false},{x:'Endosteum',c:false}]),e:'The epiphyseal (growth) plate sits in the metaphysis — the zone between the diaphysis and epiphysis. It is made of hyaline cartilage and is responsible for lengthwise bone growth.'},
+  {g:'skeletal',t:'Bone cells',q:'Which cells are responsible for building bone?',opts:sh([{x:'Osteoblasts',c:true},{x:'Osteoclasts',c:false},{x:'Osteocytes',c:false},{x:'Chondrocytes',c:false}]),e:'Osteoblasts are bone-forming cells that synthesize and deposit new bone matrix. Once surrounded by matrix, they mature into osteocytes.'},
+  {g:'skeletal',t:'Bone cells',q:'Which cells break down bone tissue?',opts:sh([{x:'Osteoclasts',c:true},{x:'Osteoblasts',c:false},{x:'Osteocytes',c:false},{x:'Tendon cells',c:false}]),e:'Osteoclasts are large, multinucleated cells derived from monocytes. They secrete acids and enzymes to resorb (break down) bone matrix, essential for remodeling and calcium homeostasis.'},
+  {g:'skeletal',t:'Ossification',q:'Intramembranous ossification occurs in:',opts:sh([{x:'Flat bones',c:true},{x:'Long bones',c:false},{x:'Short bones',c:false},{x:'Irregular bones',c:false}]),e:'Intramembranous ossification forms flat bones (e.g., skull, mandible, clavicle) directly from mesenchyme. Long, short, and irregular bones form via endochondral ossification from a cartilage model.'},
+  {g:'skeletal',t:'Bone growth',q:'Long bones grow in length at the:',opts:sh([{x:'Epiphyseal plate',c:true},{x:'Diaphysis',c:false},{x:'Periosteum',c:false},{x:'Endosteum',c:false}]),e:'The epiphyseal plate (growth plate) is the site of longitudinal bone growth. Chondrocytes here proliferate and are progressively replaced by bone tissue.'},
+  {g:'skeletal',t:'Bone growth',q:'Bone growth in diameter (width) occurs by:',opts:sh([{x:'Appositional growth',c:true},{x:'Endochondral growth',c:false},{x:'Intramembranous growth',c:false},{x:'Resting zone activity',c:false}]),e:'Appositional growth is the process by which osteoblasts under the periosteum deposit new bone on the outer surface, increasing bone diameter.'},
+  {g:'skeletal',t:'Hormonal regulation',q:'Which hormone deficiency in children causes dwarfism?',opts:sh([{x:'Growth hormone',c:true},{x:'Thyroid hormone',c:false},{x:'Parathyroid hormone',c:false},{x:'Calcitonin',c:false}]),e:'Growth hormone (GH) from the anterior pituitary drives epiphyseal plate activity. Deficiency in childhood leads to proportional dwarfism; excess causes gigantism.'},
+  {g:'skeletal',t:'Hormonal regulation',q:'Excess growth hormone in adults causes:',opts:sh([{x:'Acromegaly',c:true},{x:'Dwarfism',c:false},{x:'Rickets',c:false},{x:'Osteomalacia',c:false}]),e:'In adults, epiphyseal plates have closed, so excess GH causes acromegaly — abnormal enlargement of the face, hands, and feet rather than increased height.'},
+  {g:'skeletal',t:'Bone disorders',q:'Rickets is mainly caused by deficiency of:',opts:sh([{x:'Vitamin D',c:true},{x:'Vitamin A',c:false},{x:'Vitamin B',c:false},{x:'Vitamin C',c:false}]),e:'Vitamin D deficiency impairs calcium absorption, resulting in soft, weak bones in children (rickets) and adults (osteomalacia). Adequate sunlight exposure and dietary intake prevent it.'},
+  {g:'skeletal',t:'Fracture types',q:'A fracture that does not break the skin is called a:',opts:sh([{x:'Closed fracture',c:true},{x:'Open fracture',c:false},{x:'Compound fracture',c:false},{x:'Pathological fracture',c:false}]),e:'A closed (simple) fracture does not pierce the skin. An open (compound) fracture does — increasing infection risk. Pathological fractures occur in diseased bone under normal stress.'},
+  {g:'skeletal',t:'Fracture repair',q:'What is the first step in bone fracture repair?',opts:sh([{x:'Hematoma formation',c:true},{x:'Bony callus formation',c:false},{x:'Bone remodeling',c:false},{x:'Fibrocartilaginous callus',c:false}]),e:'Hematoma formation is the first stage. Ruptured blood vessels bleed into the fracture site within hours, forming a clot that is later replaced by fibrocartilaginous callus, then bony callus, then remodeled into compact bone.'},
+  {g:'skeletal',t:'Joints',q:'Freely movable joints are called:',opts:sh([{x:'Synovial joints',c:true},{x:'Fibrous joints',c:false},{x:'Cartilaginous joints',c:false},{x:'Fixed joints',c:false}]),e:'Synovial joints are freely movable (diarthroses) and contain a synovial cavity filled with lubricating fluid. Examples include the knee, hip, and shoulder.'},
+  {g:'skeletal',t:'Joints',q:'Which joint type is generally immovable?',opts:sh([{x:'Fibrous joint',c:true},{x:'Synovial joint',c:false},{x:'Cartilaginous joint',c:false},{x:'Ball-and-socket joint',c:false}]),e:'Fibrous joints (synarthroses) are held together by dense fibrous tissue with no joint cavity, making them generally immovable. Skull sutures are the classic example.'},
+  {g:'skeletal',t:'Skeletal functions',q:'Which is NOT a function of the skeletal system?',opts:sh([{x:'Digestion',c:true},{x:'Protection of organs',c:false},{x:'Blood cell formation',c:false},{x:'Mineral storage',c:false}]),e:'The skeletal system supports the body, protects organs, enables movement, stores minerals, and produces blood cells. Digestion is performed by the digestive system, not the skeleton.'},
+
+  {g:'muscular',t:'Muscle properties',q:'What is the ability of muscle tissue to respond to a stimulus?',opts:sh([{x:'Excitability',c:true},{x:'Elasticity',c:false},{x:'Extensibility',c:false},{x:'Contractility',c:false}]),e:'Excitability (irritability) is the ability of muscle to respond to stimuli by generating electrical signals. This triggers the contraction process.'},
+  {g:'muscular',t:'Muscle properties',q:'What is the ability of muscle tissue to shorten forcefully?',opts:sh([{x:'Contractility',c:true},{x:'Elasticity',c:false},{x:'Excitability',c:false},{x:'Extensibility',c:false}]),e:'Contractility is the unique ability of muscle to generate force and shorten. It is the hallmark property that distinguishes muscle from other tissues.'},
+  {g:'muscular',t:'Muscle properties',q:'What is the ability of muscle tissue to stretch beyond its resting length?',opts:sh([{x:'Extensibility',c:true},{x:'Elasticity',c:false},{x:'Excitability',c:false},{x:'Contractility',c:false}]),e:'Extensibility allows muscle to be stretched without damage. This property is important during the relaxation phase when antagonist muscles contract.'},
+  {g:'muscular',t:'Muscle properties',q:'What is the ability of muscle tissue to return to its resting length after stretching?',opts:sh([{x:'Elasticity',c:true},{x:'Extensibility',c:false},{x:'Excitability',c:false},{x:'Contractility',c:false}]),e:'Elasticity allows muscle tissue to recoil to its original length after being stretched, like a rubber band. This maintains normal resting length.'},
+  {g:'muscular',t:'Muscle types',q:'What type of muscle is involuntary AND striated?',opts:sh([{x:'Cardiac muscle',c:true},{x:'Smooth muscle',c:false},{x:'Skeletal muscle',c:false},{x:'Voluntary muscle',c:false}]),e:'Cardiac muscle is both involuntary (you cannot consciously control your heartbeat) and striated (has visible bands due to sarcomere arrangement). Skeletal muscle is striated but voluntary.'},
+  {g:'muscular',t:'Muscle types',q:'What type of muscle is spindle-shaped with a single central nucleus?',opts:sh([{x:'Smooth muscle',c:true},{x:'Cardiac muscle',c:false},{x:'Skeletal muscle',c:false},{x:'Striated muscle',c:false}]),e:'Smooth muscle cells are spindle-shaped (tapered at both ends) with a single, centrally located nucleus. They are involuntary and non-striated, found in walls of hollow organs.'},
+  {g:'muscular',t:'Muscle types',q:'What type of muscle is multinucleated?',opts:sh([{x:'Skeletal muscle',c:true},{x:'Cardiac muscle',c:false},{x:'Smooth muscle',c:false},{x:'Spindle-shaped muscle',c:false}]),e:'Skeletal muscle fibers are multinucleated — they form by fusion of many myoblasts, inheriting a nucleus from each. This gives them high protein-synthesis capacity.'},
+  {g:'muscular',t:'Muscle types',q:'What type of muscle is attached to the skeleton and causes voluntary movement?',opts:sh([{x:'Skeletal muscle',c:true},{x:'Smooth muscle',c:false},{x:'Cardiac muscle',c:false},{x:'Involuntary muscle',c:false}]),e:'Skeletal muscle attaches to bones via tendons and is responsible for voluntary body movement, posture, and heat generation.'},
+  {g:'muscular',t:'Connective tissue',q:'What connects muscle to bone?',opts:sh([{x:'Tendon',c:true},{x:'Ligament',c:false},{x:'Cartilage',c:false},{x:'Nerve',c:false}]),e:'Tendons are dense, fibrous connective tissue that anchor muscle to bone. Ligaments connect bone to bone. Both are made of collagen but differ in their roles.'},
+  {g:'muscular',t:'Muscle roles',q:'What muscle causes the desired primary movement?',opts:sh([{x:'Agonist (prime mover)',c:true},{x:'Antagonist',c:false},{x:'Synergist',c:false},{x:'Fixator',c:false}]),e:'The agonist (prime mover) is the muscle primarily responsible for producing a specific movement. For example, the biceps is the agonist in elbow flexion.'},
+  {g:'muscular',t:'Muscle roles',q:'What muscle assists the agonist and helps fine-tune movement?',opts:sh([{x:'Synergist',c:true},{x:'Antagonist',c:false},{x:'Agonist',c:false},{x:'Flexor',c:false}]),e:'Synergists assist the prime mover by adding force or reducing undesirable movements. They help make actions more precise and controlled.'},
+  {g:'muscular',t:'Muscle roles',q:'What muscle opposes the agonist?',opts:sh([{x:'Antagonist',c:true},{x:'Synergist',c:false},{x:'Agonist',c:false},{x:'Prime mover',c:false}]),e:'The antagonist opposes and reverses the action of the agonist. For example, the triceps is the antagonist of the biceps. Pairs of agonist/antagonist muscles allow controlled, smooth movement.'},
+  {g:'muscular',t:'Muscle organization',q:'What connective tissue layer surrounds the entire skeletal muscle?',opts:sh([{x:'Epimysium',c:true},{x:'Perimysium',c:false},{x:'Endomysium',c:false},{x:'Sarcolemma',c:false}]),e:'Epimysium is the outermost connective tissue sheath that wraps the entire muscle. Under it is the perimysium (around fascicles), and innermost is the endomysium (around individual fibers).'},
+  {g:'muscular',t:'Muscle organization',q:'What surrounds each muscle fascicle (bundle of fibers)?',opts:sh([{x:'Perimysium',c:true},{x:'Endomysium',c:false},{x:'Epimysium',c:false},{x:'Sarcomere',c:false}]),e:'The perimysium wraps each fascicle — a bundle of muscle fibers. It carries blood vessels and nerves into the muscle, allowing independent activation of fiber groups.'},
+  {g:'muscular',t:'Muscle organization',q:'What surrounds each individual muscle fiber?',opts:sh([{x:'Endomysium',c:true},{x:'Perimysium',c:false},{x:'Epimysium',c:false},{x:'Myofibril',c:false}]),e:'The endomysium is the thin layer of connective tissue surrounding each individual muscle fiber (cell). It contains capillaries and nerve fibers that serve each cell.'},
+  {g:'muscular',t:'Muscle ultrastructure',q:'What cylindrical organelles are found inside the muscle fiber?',opts:sh([{x:'Myofibrils',c:true},{x:'Sarcomeres',c:false},{x:'Filaments',c:false},{x:'Tendons',c:false}]),e:'Myofibrils are long, cylindrical structures packed inside a muscle fiber. Each myofibril is made of repeating sarcomeres, which are the contractile units.'},
+  {g:'muscular',t:'Myofilaments',q:'What protein forms the thick filament?',opts:sh([{x:'Myosin',c:true},{x:'Actin',c:false},{x:'Troponin',c:false},{x:'Tropomyosin',c:false}]),e:'Myosin is the protein that forms thick filaments in the sarcomere. Myosin heads bind to actin and pull thin filaments inward during contraction.'},
+  {g:'muscular',t:'Myofilaments',q:'What protein forms the thin filament?',opts:sh([{x:'Actin',c:true},{x:'Myosin',c:false},{x:'Troponin',c:false},{x:'Myozenin',c:false}]),e:'Actin is the primary protein of thin filaments. It has active sites that myosin heads attach to during cross-bridge formation. Troponin and tropomyosin regulate access to these sites.'},
+  {g:'muscular',t:'Sarcomere',q:'What is the functional contractile unit of the muscle fiber?',opts:sh([{x:'Sarcomere',c:true},{x:'Myofibril',c:false},{x:'Filament',c:false},{x:'Z disc',c:false}]),e:'The sarcomere is the basic unit of contraction, bounded by two Z discs. It contains overlapping thick (myosin) and thin (actin) filaments that slide past each other during contraction.'},
+  {g:'muscular',t:'Sarcomere bands',q:'Which band contains only actin (thin filaments) in the sarcomere?',opts:sh([{x:'I band',c:true},{x:'A band',c:false},{x:'H band',c:false},{x:'M line',c:false}]),e:'The I band (light band) contains only thin actin filaments with no myosin overlap. During contraction, the I band and H zone shorten while the A band stays the same length.'},
+  {g:'muscular',t:'Calcium release',q:'Which structure releases calcium ions to trigger muscle contraction?',opts:sh([{x:'Sarcoplasmic reticulum',c:true},{x:'Sarcolemma',c:false},{x:'T tubules',c:false},{x:'Motor neuron',c:false}]),e:'The sarcoplasmic reticulum (SR) is a specialized smooth ER in muscle cells that stores and releases Ca²⁺. T tubules carry the action potential deep into the fiber to trigger Ca²⁺ release from the SR.'},
+  {g:'muscular',t:'Neuromuscular junction',q:'What neurotransmitter is released at the neuromuscular junction?',opts:sh([{x:'Acetylcholine',c:true},{x:'Calcium',c:false},{x:'ATP',c:false},{x:'Myosin',c:false}]),e:'Acetylcholine (ACh) is released from motor neuron terminals into the synaptic cleft. It binds to receptors on the sarcolemma, triggering depolarization and eventually Ca²⁺ release.'},
+  {g:'muscular',t:'Contraction mechanism',q:'What ion binds to troponin to initiate the cross-bridge cycle?',opts:sh([{x:'Calcium (Ca²⁺)',c:true},{x:'Sodium (Na⁺)',c:false},{x:'Potassium (K⁺)',c:false},{x:'Chloride (Cl⁻)',c:false}]),e:'Calcium (Ca²⁺) binds to troponin, causing a conformational change that shifts tropomyosin away from actin\'s active sites. This exposes binding sites for myosin heads, starting contraction.'},
+  {g:'muscular',t:'Contraction theory',q:'What theory explains how muscles shorten during contraction?',opts:sh([{x:'Sliding filament theory',c:true},{x:'Cross-bridge theory',c:false},{x:'Action potential theory',c:false},{x:'Motor unit theory',c:false}]),e:'The sliding filament theory states that thin actin filaments slide over thick myosin filaments toward the center of the sarcomere, shortening the sarcomere without the filaments themselves changing length.'},
+  {g:'muscular',t:'Muscle disorders',q:'What disease causes progressive muscle weakness due to gene mutations affecting dystrophin?',opts:sh([{x:'Muscular dystrophy',c:true},{x:'Fibromyalgia',c:false},{x:'Myasthenia gravis',c:false},{x:'Muscle fatigue',c:false}]),e:'Muscular dystrophy is caused by mutations in genes coding for dystrophin, a protein that maintains muscle fiber integrity. Without it, fibers are easily damaged and progressively weaken.'},
+  {g:'muscular',t:'Muscle disorders',q:'What disease causes widespread musculoskeletal pain throughout the body?',opts:sh([{x:'Fibromyalgia',c:true},{x:'Myositis',c:false},{x:'Dystrophy',c:false},{x:'Atrophy',c:false}]),e:'Fibromyalgia is a chronic condition characterized by widespread pain, fatigue, and tenderness in muscles and soft tissues. Its exact cause is not fully understood.'},
+  {g:'muscular',t:'Muscle disorders',q:'What disease is caused by autoimmune antibodies blocking acetylcholine receptors at the neuromuscular junction?',opts:sh([{x:'Myasthenia gravis',c:true},{x:'Fibromyalgia',c:false},{x:'Dystrophy',c:false},{x:'Muscle spasm',c:false}]),e:'Myasthenia gravis is an autoimmune disorder where antibodies attack ACh receptors, reducing the signal reaching the muscle. This causes fluctuating muscle weakness, worsened with activity.'},
+
+  {g:'genetics',t:'Gene definition',q:'A gene is best defined as:',opts:sh([{x:'A unit of heredity that encodes a protein or functional RNA',c:true},{x:'A type of RNA molecule in the cytoplasm',c:false},{x:'A chromosome segment made only of sugar',c:false},{x:'A protein embedded in the cell membrane',c:false}]),e:'A gene is a specific DNA sequence that serves as a unit of heredity, encoding instructions for building a protein or functional RNA molecule.'},
+  {g:'genetics',t:'Genetics terms',q:'The entire set of genes in an organism is called the:',opts:sh([{x:'Genome',c:true},{x:'Genotype',c:false},{x:'Phenotype',c:false},{x:'Locus',c:false}]),e:'The genome is the complete collection of all genetic material (DNA) in an organism. The genotype is the specific alleles an individual carries; the phenotype is the observable expression of those alleles.'},
+  {g:'genetics',t:'Genetics terms',q:'The physical appearance or observable expression of a trait is called the:',opts:sh([{x:'Phenotype',c:true},{x:'Genotype',c:false},{x:'Allele',c:false},{x:'Genome',c:false}]),e:'The phenotype is the observable characteristic (e.g., eye color, height) resulting from the interaction of genotype with environment.'},
+  {g:'genetics',t:'Genetics terms',q:'Which type of allele is expressed whenever it is present?',opts:sh([{x:'Dominant allele',c:true},{x:'Recessive allele',c:false},{x:'Mutated allele',c:false},{x:'Silent allele',c:false}]),e:'A dominant allele masks the expression of a recessive allele when both are present. A recessive allele is only expressed when two copies are present (homozygous recessive).'},
+  {g:'genetics',t:'DNA structure',q:'The sugar found in DNA is:',opts:sh([{x:'Deoxyribose',c:true},{x:'Ribose',c:false},{x:'Glucose',c:false},{x:'Fructose',c:false}]),e:'DNA contains deoxyribose (lacks a hydroxyl group at the 2\' carbon). RNA contains ribose. This difference makes DNA more chemically stable, suitable for long-term genetic storage.'},
+  {g:'genetics',t:'DNA structure',q:'Which nitrogen base is found in DNA but NOT in RNA?',opts:sh([{x:'Thymine',c:true},{x:'Uracil',c:false},{x:'Adenine',c:false},{x:'Guanine',c:false}]),e:'Thymine (T) is found only in DNA. RNA replaces thymine with uracil (U). Both pair with adenine, but uracil lacks a methyl group — a key structural difference between DNA and RNA.'},
+  {g:'genetics',t:'DNA structure',q:'DNA has a structure known as a:',opts:sh([{x:'Double helix',c:true},{x:'Single strand',c:false},{x:'Circular loop',c:false},{x:'Triple chain',c:false}]),e:'DNA is a double helix — two antiparallel strands wound around each other, held together by hydrogen bonds between complementary base pairs (A-T and G-C). Discovered by Watson and Crick in 1953.'},
+  {g:'genetics',t:'Base pairing',q:'In DNA, adenine (A) pairs with:',opts:sh([{x:'Thymine (T)',c:true},{x:'Cytosine (C)',c:false},{x:'Guanine (G)',c:false},{x:'Uracil (U)',c:false}]),e:'A-T pairing involves 2 hydrogen bonds; G-C pairing involves 3. In RNA, adenine pairs with uracil instead. This complementary base pairing is fundamental to replication and transcription.'},
+  {g:'genetics',t:'Chromatin',q:'Nucleosomes are formed when DNA is wrapped around:',opts:sh([{x:'Histone proteins',c:true},{x:'Lipids',c:false},{x:'RNA',c:false},{x:'Enzymes',c:false}]),e:'DNA wraps ~147 base pairs around a core of 8 histone proteins to form a nucleosome — the basic unit of chromatin packaging. This compacts DNA to fit inside the nucleus.'},
+  {g:'genetics',t:'RNA vs DNA',q:'RNA differs from DNA because RNA:',opts:sh([{x:'Contains uracil instead of thymine',c:true},{x:'Contains deoxyribose sugar',c:false},{x:'Is always double stranded',c:false},{x:'Lacks nitrogen bases',c:false}]),e:'Key RNA-DNA differences: RNA uses ribose (not deoxyribose), uracil (not thymine), and is usually single-stranded. DNA is double-stranded and more stable for long-term storage.'},
+  {g:'genetics',t:'RNA types',q:'Which type of RNA carries genetic information from DNA to ribosomes?',opts:sh([{x:'mRNA (messenger RNA)',c:true},{x:'rRNA (ribosomal RNA)',c:false},{x:'tRNA (transfer RNA)',c:false},{x:'DNA polymerase',c:false}]),e:'mRNA carries the genetic code from the nucleus to ribosomes. rRNA forms part of the ribosome structure. tRNA brings amino acids to the ribosome during translation.'},
+  {g:'genetics',t:'DNA replication',q:'The process of copying DNA to produce two identical DNA molecules is called:',opts:sh([{x:'Replication',c:true},{x:'Translation',c:false},{x:'Transcription',c:false},{x:'Mutation',c:false}]),e:'DNA replication duplicates the genome before cell division, ensuring each daughter cell receives a complete copy. It follows semiconservative replication — each new molecule has one old and one new strand.'},
+  {g:'genetics',t:'Cell cycle',q:'DNA replication occurs during which phase of the cell cycle?',opts:sh([{x:'S phase',c:true},{x:'G1 phase',c:false},{x:'G2 phase',c:false},{x:'M phase',c:false}]),e:'DNA replication occurs during S (synthesis) phase of interphase. G1 is for growth and preparation, G2 is for more growth and repair after replication, and M phase is mitosis itself.'},
+  {g:'genetics',t:'Protein synthesis',q:'The first step of protein synthesis is:',opts:sh([{x:'Transcription',c:true},{x:'Translation',c:false},{x:'Mutation',c:false},{x:'Replication',c:false}]),e:'Transcription (DNA → mRNA) happens first in the nucleus. Translation (mRNA → protein) follows at ribosomes in the cytoplasm. Together they form the central dogma of molecular biology.'},
+  {g:'genetics',t:'Protein synthesis',q:'Translation (protein synthesis) occurs in the:',opts:sh([{x:'Cytoplasm (at ribosomes)',c:true},{x:'Nucleus',c:false},{x:'Mitochondria',c:false},{x:'Cell membrane',c:false}]),e:'Translation occurs at ribosomes in the cytoplasm (or rough ER). The ribosome reads the mRNA codons and tRNA molecules deliver the corresponding amino acids to build a polypeptide chain.'},
+  {g:'genetics',t:'Codons',q:'The start codon that initiates translation is:',opts:sh([{x:'AUG',c:true},{x:'UAA',c:false},{x:'UGA',c:false},{x:'UAG',c:false}]),e:'AUG is the universal start codon, coding for the amino acid methionine. UAA, UAG, and UGA are the three stop codons that signal the end of translation.'},
+  {g:'genetics',t:'Mutations',q:'A mutation is defined as:',opts:sh([{x:'A change in the DNA sequence',c:true},{x:'A normal cell process',c:false},{x:'A type of RNA',c:false},{x:'A regulatory protein',c:false}]),e:'A mutation is any alteration in the nucleotide sequence of DNA. Mutations can be spontaneous or induced by mutagens (radiation, chemicals), and may be silent, harmful, or rarely beneficial.'},
+  {g:'genetics',t:'Mutations',q:'A missense mutation results in:',opts:sh([{x:'Substitution of one amino acid for another',c:true},{x:'No change in the protein',c:false},{x:'A premature stop codon',c:false},{x:'Gene deletion',c:false}]),e:'A missense mutation changes one codon so that a different amino acid is incorporated into the protein. Depending on the position, this may be harmless or severely alter protein function (e.g., sickle cell disease).'},
+  {g:'genetics',t:'Inheritance',q:'Autosomal recessive disorders require:',opts:sh([{x:'Two recessive alleles (homozygous)',c:true},{x:'One dominant allele',c:false},{x:'Two normal alleles',c:false},{x:'Only one recessive allele',c:false}]),e:'Autosomal recessive disorders are expressed only when both copies of the gene carry the recessive allele (e.g., cystic fibrosis, sickle cell disease). Carriers have one copy and are unaffected.'},
+  {g:'genetics',t:'Inheritance',q:'Huntington disease is an example of:',opts:sh([{x:'Autosomal dominant disorder',c:true},{x:'Autosomal recessive disorder',c:false},{x:'Chromosomal deletion',c:false},{x:'X-linked disorder',c:false}]),e:'Huntington disease is autosomal dominant — a single mutant allele is sufficient to cause disease. Affected individuals have a 50% chance of passing it to each child. Symptoms typically appear in mid-adulthood.'},
+  {g:'genetics',t:'Gene therapy',q:'The insertion of genetic material to treat or correct a disease is called:',opts:sh([{x:'Gene therapy',c:true},{x:'Mutation',c:false},{x:'Transcription',c:false},{x:'Replication',c:false}]),e:'Gene therapy involves introducing, altering, or replacing genetic material within a person\'s cells to treat disease. It can involve replacing defective genes, inactivating harmful genes, or adding new therapeutic genes.'},
+  {g:'genetics',t:'Gene therapy',q:'Ex vivo gene therapy means:',opts:sh([{x:'Cells are removed, modified outside the body, then returned',c:true},{x:'DNA is injected directly into the body',c:false},{x:'Bacteria are used as vectors inside the body',c:false},{x:'RNA is used instead of DNA',c:false}]),e:'Ex vivo gene therapy removes cells from the patient, genetically modifies them in the laboratory, and reinfuses them. In vivo gene therapy delivers the genetic material directly into the patient\'s body.'},
+];
+
+RAW.forEach(q=>assignLetters(q.opts));
+
+let curTab='all';
+let ans={};
+let submitted=false;
+
+function getVisible(){
+  if(curTab==='all')return RAW;
+  return RAW.filter(q=>q.g===curTab);
+}
+
+function switchTab(tab,el){
+  if(submitted)return;
+  curTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function globalIdx(vi){
+  return RAW.indexOf(getVisible()[vi]);
+}
+
+function render(){
+  const vis=getVisible();
+  const total=vis.length;
+  const done=vis.filter((_,i)=>ans[globalIdx(i)]!=null).length;
+  document.getElementById('pf').style.width=Math.round((done/total)*100)+'%';
+  document.getElementById('pl').textContent=done+' / '+total;
+  const qc=document.getElementById('qc');
+  qc.innerHTML='';
+  vis.forEach((q,vi)=>{
+    const gi=globalIdx(vi);
+    const card=document.createElement('div');
+    card.className='q-card'+(submitted?' locked':'');
+    card.id='card-'+gi;
+    const rb=`<span class="rbadge" id="rb-${gi}"></span>`;
+    const opts=q.opts.map((o,oi)=>{
+      let cls='opt';
+      if(submitted){
+        if(o.c)cls+=' correct';
+        else if(ans[gi]===oi&&!o.c)cls+=' wrong';
+      } else if(ans[gi]===oi){
+        cls+=' selected';
+      }
+      const dis=submitted?'disabled':'';
+      return `<button class="${cls}" id="ob-${gi}-${oi}" onclick="pick(${gi},${oi})" ${dis}><span class="opt-l">${o.l}</span><span>${o.x}</span></button>`;
+    }).join('');
+    const explShow=submitted?' show':'';
+    card.innerHTML=`${rb}<div class="q-meta"><span class="q-num">Q${vi+1}</span><span class="q-topic">${q.t}</span></div><div class="q-text">${q.q}</div><div class="opts">${opts}</div><div class="expl${explShow}" id="ex-${gi}"><div class="expl-lbl">Explanation</div><p>${q.e}</p></div>`;
+    qc.appendChild(card);
+    if(submitted){
+      const rb2=document.getElementById('rb-'+gi);
+      const chosen=ans[gi];
+      if(chosen!=null&&q.opts[chosen].c){rb2.className='rbadge show ok';rb2.textContent='Correct';}
+      else if(chosen==null){rb2.className='rbadge show sk';rb2.textContent='Skipped';}
+      else{rb2.className='rbadge show no';rb2.textContent='Wrong';}
+    }
+  });
+}
+
+function pick(gi,oi){
+  if(submitted)return;
+  ans[gi]=oi;
+  const q=RAW[gi];
+  q.opts.forEach((_,i)=>{
+    const b=document.getElementById(`ob-${gi}-${i}`);
+    if(b){b.className='opt'+(i===oi?' selected':'');}
+  });
+  const vis=getVisible();
+  const done=vis.filter((_,i)=>ans[globalIdx(i)]!=null).length;
+  document.getElementById('pf').style.width=Math.round((done/vis.length)*100)+'%';
+  document.getElementById('pl').textContent=done+' / '+vis.length;
+  const ex=document.getElementById('ex-'+gi);
+  if(ex)ex.classList.add('show');
+  const rb=document.getElementById('rb-'+gi);
+  if(rb){
+    if(q.opts[oi].c){rb.className='rbadge show ok';rb.textContent='Correct';}
+    else{rb.className='rbadge show no';rb.textContent='Wrong';}
+    q.opts.forEach((_,i)=>{
+      const b=document.getElementById(`ob-${gi}-${i}`);
+      if(b){
+        if(q.opts[i].c)b.classList.add('correct');
+        else if(i===oi)b.classList.add('wrong');
+        b.disabled=true;
+      }
+    });
+  }
+}
+
+function submitAll(){
+  if(submitted)return;
+  submitted=true;
+  const vis=getVisible();
+  let tot=0;
+  vis.forEach((_,vi)=>{const gi=globalIdx(vi);const q=RAW[gi];const ch=ans[gi];if(ch!=null&&q.opts[ch].c)tot++;});
+  const total=vis.length;
+  const pct=Math.round((tot/total)*100);
+  const sb=document.getElementById('sb');
+  sb.classList.add('show');
+  document.getElementById('sn').textContent=tot+'/'+total;
+  document.getElementById('sp').textContent=pct+'% · '+total+' questions';
+  const sg=document.getElementById('sg');
+  const sm=document.getElementById('sm');
+  if(pct>=90){sg.className='grade g-a';sg.textContent='Outstanding – A';sm.textContent='Exceptional work across all three topics!';}
+  else if(pct>=75){sg.className='grade g-b';sg.textContent='Good – B';sm.textContent='Well done! Review the explanations for any questions you missed.';}
+  else if(pct>=60){sg.className='grade g-c';sg.textContent='Satisfactory – C';sm.textContent='Not bad — revisit the material and try again.';}
+  else{sg.className='grade g-d';sg.textContent='Needs improvement – D';sm.textContent="Go back to your notes and retake the quiz. You've got this!";}
+  sb.scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('pf').style.width='100%';
+  document.getElementById('pl').textContent=total+' / '+total;
+  document.getElementById('cbtn').style.display='none';
+  document.getElementById('rbtn').style.display='';
+  render();
+}
+
+function resetAll(){
+  submitted=false;
+  ans={};
+  document.getElementById('sb').classList.remove('show');
+  document.getElementById('cbtn').style.display='';
+  document.getElementById('rbtn').style.display='none';
+  RAW.forEach(q=>{sh(q.opts);assignLetters(q.opts);});
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
